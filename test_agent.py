@@ -1,4 +1,4 @@
-import os
+import os, tempfile
 from pathlib import Path
 import psycopg
 from starlette.testclient import TestClient
@@ -43,8 +43,9 @@ def run():
 if __name__ == "__main__":
     if "DATABASE_URL" not in os.environ:
         import pgserver
-        server = pgserver.get_server("pgdata")
+        server = pgserver.get_server(tempfile.mkdtemp(), cleanup_mode="delete")
         os.environ["DATABASE_URL"] = server.get_uri()
         with psycopg.connect(server.get_uri()) as conn:
             conn.execute(Path("seed.sql").read_text())
     run()
+
