@@ -1,0 +1,53 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Relay · Staff desk</title>
+<style>
+body{background:#eef3f2;color:#113836;font:17px/1.55 system-ui;margin:7vh auto;padding:0 5%;max-width:740px}
+header{font-weight:bold;letter-spacing:2px;font-size:13px}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-2px;line-height:1.1}
+main{background:white;border-radius:24px;padding:5%;box-shadow:0 14px 50px #163e3910}
+button,textarea{font:inherit;border-radius:12px;border:1px solid #ccdcd7;padding:12px;color:inherit;background:white}
+textarea{width:100%;box-sizing:border-box;resize:vertical}
+button{cursor:pointer;margin:6px 3px 6px 0;font-size:15px}button:hover{background:#d6eee5}
+#send{background:#075849;color:white;padding-inline:30px}output{display:block;font-size:21px;margin-top:20px;border-top:1px solid #dde6e3;padding:22px 0}
+small{display:block;margin:16px 0;color:#476865}
+</style>
+<header>◉ RELAY &nbsp; / &nbsp; HR + IT</header>
+<h1>How can we help?</h1>
+<div id=samples><button>Annual leave?</button><button>E102 leave balance?</button><button>Reset password?</button></div>
+<main><textarea id=q maxlength=500 aria-label="Question" placeholder="Ask about a policy or employee…" rows=3></textarea>
+<button id=send>Ask →</button><button id=mic>● Speak</button><button id=play>Read aloud</button>
+<output id=answer aria-live=polite>Choose an example or ask a question.</output></main>
+<small>Demo records only. Speech recognition may use your browser provider’s servers. Avoid personal information.</small>
+<script>
+const field=document.querySelector('#q'), out=document.querySelector('output')
+function speak(){
+ if(!window.speechSynthesis){out.textContent+=' (Speech unavailable)';return}
+ speechSynthesis.cancel()
+ speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent))
+}
+async function ask(voice=false){
+ const q=field.value
+ field.value=''
+ out.textContent='Checking…'
+ send.disabled=mic.disabled=true
+ try{
+ const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+ out.textContent=(await r.json()).answer
+ if(voice)speak()
+ }catch{out.textContent='Could not reach the desk. Try again.'}
+ finally{send.disabled=mic.disabled=false}
+}
+samples.onclick=e=>{if(e.target.tagName==='BUTTON')field.value=e.target.textContent}
+send.onclick=()=>ask()
+play.onclick=speak
+mic.onclick=()=>{
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!Recognition){out.textContent='Try Chrome on localhost with microphone permission.';return}
+ const rec=new Recognition()
+ rec.lang='en-IN'
+ rec.onresult=e=>{field.value=e.results[0][0].transcript;ask(true)}
+ rec.onerror=e=>out.textContent='Microphone error: '+e.error
+ rec.onend=()=>{if(out.textContent==='Listening…')out.textContent='Try speaking again.'}
+ rec.start()
+ out.textContent='Listening…'
+}
+</script></html>

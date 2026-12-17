@@ -1,0 +1,6 @@
+HR 1|annual vacation earned|Full-time staff receive 20 days of annual leave per year.
+HR 2|sick illness medical|Notify your manager before your shift. A certificate is required after two consecutive sick days.
+HR 3|remote home wfh hybrid|With manager approval, work from home up to two days per week.
+IT 1|password reset forgot|Select Forgot password in the staff portal and verify with MFA.
+IT 2|vpn network|Install the company VPN client and sign in with SSO and MFA.
+IT 3|phishing suspicious|Use Report phishing in your mail client. Do not open attachments.
